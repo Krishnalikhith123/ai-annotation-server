@@ -11,8 +11,9 @@ connectDB();
 const app = express();
 
 app.use(cors({
-  origin: ['http://localhost:3000', process.env.FRONTEND_URL],
-  credentials: true,
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
 app.use(express.json());
