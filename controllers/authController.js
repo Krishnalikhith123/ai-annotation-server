@@ -1,4 +1,4 @@
-const crypto = require('crypto');
+const crypto = require('node:crypto');
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
 const sendEmail = require('../utils/sendEmail');
@@ -40,7 +40,7 @@ const forgotPassword = async (req, res) => {
 
   const otp = Math.floor(100000 + Math.random() * 900000).toString();
   user.resetPasswordOTP = crypto.createHash('sha256').update(otp).digest('hex');
-  user.resetPasswordExpire = Date.now() + 10 * 60 * 1000; // 10 mins
+  user.resetPasswordExpire = Date.now() + 10 * 60 * 1000;
   await user.save();
 
   await sendEmail({
