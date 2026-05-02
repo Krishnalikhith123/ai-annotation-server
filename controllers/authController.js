@@ -1,7 +1,7 @@
+const crypto = require('crypto');
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
 const sendEmail = require('../utils/sendEmail');
-const crypto = require('crypto');
 
 // @POST /api/auth/register
 const register = async (req, res) => {
