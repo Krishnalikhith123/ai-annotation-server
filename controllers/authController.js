@@ -2,6 +2,8 @@ const crypto = require('node:crypto');
 const User = require('../models/User');
 const generateToken = require('../utils/generateToken');
 const sendEmail = require('../utils/sendEmail');
+const { OAuth2Client } = require('google-auth-library');
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // @POST /api/auth/register
 const register = async (req, res) => {
@@ -77,4 +79,48 @@ const getMe = async (req, res) => {
   res.json({ success: true, user: req.user });
 };
 
-module.exports = { register, login, forgotPassword, resetPassword, getMe };
+// @POST /api/auth/google
+const googleLogin = async (req, res) => {
+  const { credential } = req.body;
+
+  try {
+    // Verify Google token
+    const ticket = await client.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+    const { email, name, picture, sub: googleId } = payload;
+
+    // Check if user already exists
+    let user = await User.findOne({ email });
+
+    if (!user) {
+      // Create new user from Google
+      user = await User.create({
+        name,
+        email,
+        password: googleId + process.env.JWT_SECRET, // random secure password
+        role: 'annotator', // default role
+        googleId,
+        avatar: picture,
+        isActive: true,
+      });
+    }
+
+    if (!user.isActive) {
+      return res.status(403).json({ success: false, message: 'Account deactivated' });
+    }
+
+    res.json({
+      success: true,
+      token: generateToken(user._id, user.role),
+      user: { id: user._id, name: user.name, email: user.email, role: user.role },
+    });
+  } catch (error) {
+    res.status(401).json({ success: false, message: 'Invalid Google token' });
+  }
+};
+
+module.exports = { register, login, forgotPassword, resetPassword, getMe, googleLogin };

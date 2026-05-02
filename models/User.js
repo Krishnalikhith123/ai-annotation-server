@@ -12,6 +12,8 @@ const userSchema = new mongoose.Schema(
       default: 'annotator',
     },
     isActive: { type: Boolean, default: true },
+    googleId: { type: String },
+    avatar: { type: String },
     resetPasswordOTP: { type: String },
     resetPasswordExpire: { type: Date },
   },
